@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Roblox Skin Generator - Anti Pasar</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; background: #1c1c1c; color: white; }
+    canvas { border: 2px solid white; margin-top: 20px; background: white; }
+    input, button { margin: 10px; padding: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Roblox Shirt Skin Generator</h1>
+
+  <label>Warna Dasar: </label>
+  <input type="color" id="baseColor" value="#00ffcc"><br>
+
+  <label>Teks Custom: </label>
+  <input type="text" id="customText" placeholder="Tuliskan namamu"><br>
+
+  <input type="file" id="imgInput" accept="image/*"><br>
+
+  <button onclick="generate()">🎨 Generate</button>
+  <button onclick="download()">⬇️ Download PNG</button>
+
+  <canvas id="templateCanvas" width="585" height="559"></canvas>
+
+  <script>
+    const canvas = document.getElementById('templateCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const robloxTemplate = new Image();
+    robloxTemplate.src = 'https://static.rbxcdn.com/images/Template-Shirts.png';
+
+    let customImage = null;
+
+    document.getElementById('imgInput').addEventListener('change', function (e) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          customImage = new Image();
+          customImage.src = evt.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    function generate() {
+      const baseColor = document.getElementById('baseColor').value;
+      const text = document.getElementById('customText').value;
+
+      // Warna dasar
+      ctx.fillStyle = baseColor;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Tambah template grid Roblox
+      ctx.globalAlpha = 0.2;
+      ctx.drawImage(robloxTemplate, 0, 0);
+      ctx.globalAlpha = 1.0;
+
+      // Tambah teks
+      ctx.font = '30px Arial';
+      ctx.fillStyle = 'black';
+      ctx.fillText(text, 200, 100);
+
+      // Tambah gambar jika ada
+      if (customImage) {
+        ctx.drawImage(customImage, 100, 200, 100, 100);
+      }
+    }
+
+    function download() {
+      const link = document.createElement('a');
+      link.download = 'roblox_skin_custom.png';
+      link.href = canvas.toDataURL();
+      link.click();
+    }
+  </script>
+</body>
+</html>
